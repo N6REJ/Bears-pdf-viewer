@@ -8,7 +8,7 @@
  * @author      N6REJ
  * @email       troy@hallhome.us
  * @website     https://www.hallhome.us
- * @copyright   Copyright (C) 2026 Troy Hall (N6REJ)
+ * @copyright Copyright (C) 2026 Troy Hall (N6REJ)
  * @license     GNU General Public License version 3 or later; see LICENSE
  */
 
