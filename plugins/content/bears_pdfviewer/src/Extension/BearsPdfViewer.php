@@ -24,6 +24,8 @@ use Joomla\Event\SubscriberInterface;
 
 final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
 {
+    protected $autoloadLanguage = true;
+
     /**
      * Matches {pdf}path/file.pdf{/pdf} and {pdf height=800}path/file.pdf{/pdf}
      *
@@ -70,7 +72,15 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
 
                 $url = htmlspecialchars(Uri::root(true) . '/' . $path, ENT_QUOTES, 'UTF-8');
 
-                return '<div class="bears-pdfviewer" data-src="' . $url . '" style="height:' . $height . 'px">'
+                $assets = '';
+
+                if ($found === 1) {
+                    $base   = Uri::root(true) . '/media/plg_content_bears_pdfviewer';
+                    $assets = '<link rel="stylesheet" href="' . $base . '/css/pdfembed.css">'
+                        . '<script type="module" src="' . $base . '/js/pdfembed.js"></script>';
+                }
+
+                return $assets . '<div class="bears-pdfviewer" data-src="' . $url . '" style="height:' . $height . 'px">'
                     . '<p class="bears-pdfviewer-fallback"><a href="' . $url . '" target="_blank" rel="noopener">'
                     . Text::_('PLG_CONTENT_BEARS_PDFVIEWER_OPEN') . '</a></p>'
                     . '</div>';
@@ -78,15 +88,5 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
             $article->text
         );
 
-        if ($found) {
-            $wa = $this->getApplication()->getDocument()->getWebAssetManager();
-            $wa->registerAndUseStyle('plg_content_bears_pdfviewer.css', 'plg_content_bears_pdfviewer/css/pdfembed.css');
-            $wa->registerAndUseScript(
-                'plg_content_bears_pdfviewer.js',
-                'plg_content_bears_pdfviewer/js/pdfembed.js',
-                [],
-                ['type' => 'module']
-            );
-        }
     }
 }
