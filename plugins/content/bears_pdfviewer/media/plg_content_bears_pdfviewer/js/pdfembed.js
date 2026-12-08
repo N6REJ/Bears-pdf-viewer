@@ -2,28 +2,154 @@ import * as pdfjsLib from './pdfjs/pdf.mjs';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.mjs', import.meta.url).href;
 
+const ZOOM_STEP = 0.25;
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 3;
+
+function createButton(label, title, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'bears-pdfviewer-button';
+  button.textContent = label;
+  button.title = title;
+  button.setAttribute('aria-label', title);
+  button.addEventListener('click', onClick);
+
+  return button;
+}
+
 async function renderPdf(container) {
-    const pdf = await pdfjsLib.getDocument(container.dataset.src).promise;
-    container.replaceChildren();
+  const src = container.dataset.src;
+  const pdf = await pdfjsLib.getDocument({ url: src }).promise;
+  const total = pdf.numPages;
+  let zoom = 1;
+  let current = 1;
+  let token = 0;
 
-    for (let number = 1; number <= pdf.numPages; number++) {
-        const page = await pdf.getPage(number);
-        const base = page.getViewport({ scale: 1 });
-        const scale = (container.clientWidth || base.width) / base.width;
-        const viewport = page.getViewport({ scale });
+  container.replaceChildren();
 
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        canvas.className = 'bears-pdfviewer-page';
-        container.appendChild(canvas);
+  const toolbar = document.createElement('div');
+  toolbar.className = 'bears-pdfviewer-toolbar';
 
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  const pageInput = document.createElement('input');
+  pageInput.type = 'number';
+  pageInput.min = '1';
+  pageInput.max = String(total);
+  pageInput.value = '1';
+  pageInput.className = 'bears-pdfviewer-page-input';
+  pageInput.setAttribute('aria-label', 'Page');
+
+  const pageTotal = document.createElement('span');
+  pageTotal.textContent = `of ${total}`;
+
+  const zoomLabel = document.createElement('span');
+  zoomLabel.className = 'bears-pdfviewer-zoom';
+
+  const download = document.createElement('a');
+  download.className = 'bears-pdfviewer-button';
+  download.href = src;
+  download.download = '';
+  download.textContent = 'Download';
+  download.title = 'Download the PDF';
+
+  const pages = document.createElement('div');
+  pages.className = 'bears-pdfviewer-pages';
+
+  function setCurrent(number) {
+    current = number;
+    pageInput.value = String(number);
+  }
+
+  function goToPage(number) {
+    const target = Math.min(Math.max(number, 1), total);
+    const canvas = pages.children[target - 1];
+
+    if (!canvas) {
+      return;
     }
+
+    container.scrollTop = Math.max(canvas.offsetTop - toolbar.offsetHeight - 8, 0);
+    setCurrent(target);
+  }
+
+  async function renderPages() {
+    const id = ++token;
+    const available = Math.max(container.clientWidth - 24, 200);
+
+    pages.replaceChildren();
+
+    for (let number = 1; number <= total; number++) {
+      const page = await pdf.getPage(number);
+
+      if (id !== token) {
+        return;
+      }
+
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: (available / base.width) * zoom });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.className = 'bears-pdfviewer-page';
+      pages.appendChild(canvas);
+
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+
+      if (id !== token) {
+        return;
+      }
+    }
+
+    goToPage(current);
+  }
+
+  function setZoom(value) {
+    zoom = Math.min(Math.max(value, ZOOM_MIN), ZOOM_MAX);
+    zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+    renderPages().catch((error) => console.error('Bears PDF Viewer:', src, error));
+  }
+
+  pageInput.addEventListener('change', () => goToPage(Number(pageInput.value)));
+
+  toolbar.append(
+    createButton('‹', 'Previous page', () => goToPage(current - 1)),
+    pageInput,
+    pageTotal,
+    createButton('›', 'Next page', () => goToPage(current + 1)),
+    createButton('−', 'Zoom out', () => setZoom(zoom - ZOOM_STEP)),
+    zoomLabel,
+    createButton('+', 'Zoom in', () => setZoom(zoom + ZOOM_STEP)),
+    createButton('Fit', 'Fit to width', () => setZoom(1)),
+    download,
+    createButton('Print', 'Open the PDF to print', () => window.open(src, '_blank', 'noopener'))
+  );
+
+  container.append(toolbar, pages);
+
+  container.addEventListener('scroll', () => {
+    const line = container.scrollTop + toolbar.offsetHeight + 40;
+    let number = 1;
+
+    Array.from(pages.children).forEach((canvas, index) => {
+      if (canvas.offsetTop <= line) {
+        number = index + 1;
+      }
+    });
+
+    if (number !== current) {
+      setCurrent(number);
+    }
+  });
+
+  zoomLabel.textContent = '100%';
+
+  await renderPages();
 }
 
 document.querySelectorAll('.bears-pdfviewer').forEach((container) => {
-    renderPdf(container).catch(() => {
-        container.classList.add('bears-pdfviewer-failed');
-    });
+  renderPdf(container).catch((error) => {
+    console.error('Bears PDF Viewer:', container.dataset.src, error);
+    container.classList.add('bears-pdfviewer-failed');
+  });
 });

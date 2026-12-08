@@ -1,4 +1,5 @@
 .bears-pdfviewer {
+	position: relative;
 	overflow: auto;
 	margin: 1em 0;
 	border: 1px solid #ccc;
@@ -9,6 +10,55 @@
 	margin: 0;
 	padding: 1em;
 	background: #fff;
+}
+
+.bears-pdfviewer-toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	background: #3b3f42;
+	color: #fff;
+	font-size: 14px;
+}
+
+.bears-pdfviewer-button {
+	display: inline-block;
+	min-width: 2em;
+	padding: 2px 8px;
+	border: 1px solid #888;
+	border-radius: 3px;
+	background: #fff;
+	color: #222;
+	font-size: 14px;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.bears-pdfviewer-button:hover,
+.bears-pdfviewer-button:focus {
+	background: #ddd;
+	color: #000;
+}
+
+.bears-pdfviewer-page-input {
+	width: 4em;
+	color: #222;
+}
+
+.bears-pdfviewer-zoom {
+	min-width: 3.5em;
+	text-align: center;
+}
+
+.bears-pdfviewer-pages {
+	padding: 8px 0;
 }
 
 .bears-pdfviewer-page {
