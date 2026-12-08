@@ -5,14 +5,14 @@
     <description>Package with a pdf.js content plugin and an editor button for PDFs</description>
     <element>pkg_bears_pdfviewer</element>
     <type>package</type>
-    <version>2026.12.08</version>
+    <version>2026.12.08.1</version>
     <client>site</client>
     <infourl title="GitHub Repository">https://github.com/N6REJ/Bears-pdf-viewer</infourl>
     <downloads>
-      <downloadurl type="full" format="zip">https://github.com/N6REJ/Bears-pdf-viewer/releases/download/2026.12.08/pkg_bears_pdfviewer_2026.12.08.zip</downloadurl>
+      <downloadurl type="full" format="zip">https://github.com/N6REJ/Bears-pdf-viewer/releases/download/2026.12.08.1/pkg_bears_pdfviewer_2026.12.08.1.zip</downloadurl>
     </downloads>
     <targetplatform name="joomla" version="(5|6).*" />
     <php_minimum>8.1</php_minimum>
-    <sha256>cdc947699190c14bc819408dba32692360cc057fb0c7a05e9a41314946e11b78</sha256>
+    <sha256>fe8e19f449b310dd20870b54d8562ef8a4a2ab4ddec660e7d5d9a1a5b551dc34</sha256>
   </update>
 </updates>
