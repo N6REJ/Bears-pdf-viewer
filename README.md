@@ -48,7 +48,7 @@ The editor button has no settings. It inserts paths for files in the Media Manag
 1. Add the pdf.js files (see the next section).
 2. Download the package ZIP from the GitHub releases page. To build one yourself, zip the repository contents and leave out `.git`, `.github`, `.idea`, `README.md`, and `updates.xml`.
 3. Install it in **System → Install → Extensions**. This installs both plugins.
-4. Enable **Content - Bears PDF Viewer** and **Editors Button - Bears PDF** in **System → Plugins**.
+4. Both plugins are enabled automatically on a fresh install. Check them in **System → Plugins** if the PDF button or viewer doesn't work. Updates keep whatever state you set, so a plugin you disabled stays disabled.
 
 The editor button appears in the article editor when its plugin is enabled and the editor's button list allows it.
 

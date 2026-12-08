@@ -9,12 +9,14 @@
 	<authorUrl>https://hallhome.us</authorUrl>
 	<version>2026.12.08</version>
 	<description>PLG_EDITORS-XTD_BEARS_PDFBUTTON_XML_DESCRIPTION</description>
+	<scriptfile>script.php</scriptfile>
 	<namespace path="src">N6REJ\Plugin\EditorsXtd\BearsPdfButton</namespace>
 	<files plugin="pdfbutton">
 		<folder plugin="pdfbutton">services</folder>
 		<folder>src</folder>
 		<folder>language</folder>
 		<filename>pdfbutton.xml</filename>
+		<filename>script.php</filename>
 		<filename>index.html</filename>
 	</files>
 	<media destination="plg_editors-xtd_pdfbutton" folder="media/plg_editors-xtd_pdfbutton">
