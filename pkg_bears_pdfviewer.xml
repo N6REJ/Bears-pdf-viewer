@@ -8,7 +8,7 @@
 	<license>GNU General Public License version 3 or later; see LICENSE</license>
 	<authorEmail>troy@hallhome.us</authorEmail>
 	<authorUrl>https://hallhome.us</authorUrl>
-	<version>2026.12.08</version>
+	<version>2026.12.08.1</version>
 	<description><![CDATA[Displays PDF files in articles with pdf.js, and adds an editor button that inserts the PDF tag from the Media Manager.]]></description>
 	<files>
 		<file type="plugin" id="bears_pdfviewer" group="content">plugins/content/bears_pdfviewer</file>
