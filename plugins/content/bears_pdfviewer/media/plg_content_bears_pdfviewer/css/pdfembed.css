@@ -1,0 +1,27 @@
+.bears-pdfviewer {
+	overflow: auto;
+	margin: 1em 0;
+	border: 1px solid #ccc;
+	background: #525659;
+}
+
+.bears-pdfviewer-fallback {
+	margin: 0;
+	padding: 1em;
+	background: #fff;
+}
+
+.bears-pdfviewer-page {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 8px auto;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.bears-pdfviewer-error {
+	padding: 1em;
+	border: 1px solid #c00;
+	color: #c00;
+}
