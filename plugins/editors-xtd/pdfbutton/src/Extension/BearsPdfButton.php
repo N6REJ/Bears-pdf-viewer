@@ -71,15 +71,17 @@ final class BearsPdfButton extends CMSPlugin implements SubscriberInterface
 
             $wa = $doc->getWebAssetManager();
 
-            // Registered as "editor-button.<button name>" so the editor loads it with the button
-            if (!$wa->assetExists('script', 'editor-button.pdfbutton')) {
-                $wa->registerScript(
-                    'editor-button.pdfbutton',
-                    'plg_editors-xtd_pdfbutton/button-pdf.js',
-                    [],
-                    ['type' => 'module'],
-                    ['webcomponent.media-select', 'editors', 'joomla.dialog']
-                );
+            // TinyMCE loads "editor-button.<button name>" and JCE loads "editor-button.<name property>"
+            foreach (['editor-button.pdfbutton', 'editor-button.editors-xtd_pdfbutton'] as $asset) {
+                if (!$wa->assetExists('script', $asset)) {
+                    $wa->registerScript(
+                        $asset,
+                        'plg_editors-xtd_pdfbutton/button-pdf.js',
+                        [],
+                        ['type' => 'module'],
+                        ['webcomponent.media-select', 'editors', 'joomla.dialog']
+                    );
+                }
             }
 
             $doc->addScriptOptions('media-picker-api', ['apiBaseUrl' => Uri::base(true) . '/index.php?option=com_media&format=json']);
