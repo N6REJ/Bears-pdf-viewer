@@ -3,12 +3,12 @@
 	<name>Bears PDF Viewer</name>
 	<packagename>bears_pdfviewer</packagename>
 	<author>N6REJ</author>
-	<creationDate>2026 December 08</creationDate>
+	<creationDate>2026 December 09</creationDate>
 	<copyright>Copyright (C) 2026 Troy Hall (N6REJ)</copyright>
 	<license>GNU General Public License version 3 or later; see LICENSE</license>
 	<authorEmail>troy@hallhome.us</authorEmail>
 	<authorUrl>https://hallhome.us</authorUrl>
-	<version>2026.12.08.4</version>
+	<version>2026.12.09</version>
 	<description><![CDATA[Displays PDF files in articles with pdf.js, and adds an editor button that inserts the PDF tag from the Media Manager.]]></description>
 	<files>
 		<file type="plugin" id="bears_pdfviewer" group="content">plugins/content/bears_pdfviewer</file>
