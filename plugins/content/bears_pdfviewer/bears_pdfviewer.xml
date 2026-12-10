@@ -65,6 +65,18 @@
 						label="PLG_CONTENT_BEARS_PDFVIEWER_TOOLBAR_BACKGROUND"
 						description="PLG_CONTENT_BEARS_PDFVIEWER_TOOLBAR_BACKGROUND_DESC" />
 				<field
+						name="border_color"
+						type="color"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_BORDER_COLOR"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_BORDER_COLOR_DESC" />
+				<field
+						name="focus_color"
+						type="color"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_FOCUS_COLOR"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_FOCUS_COLOR_DESC" />
+				<field
 						name="frame_background"
 						type="color"
 						default=""

@@ -1,6 +1,12 @@
 import * as pdfjsLib from './pdfjs/pdf.mjs';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.mjs', import.meta.url).href;
+const pdfjsDir = new URL('./pdfjs/', import.meta.url);
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.mjs', pdfjsDir).href;
+
+// pdf.js 6 decodes JBIG2 and CCITT scanned images with a WebAssembly module.
+// Without wasmUrl, those pages render blank.
+const wasmUrl = new URL('wasm/', pdfjsDir).href;
 
 const ZOOM_STEP = 0.25;
 const ZOOM_MIN = 0.5;
@@ -20,7 +26,7 @@ function createButton(label, title, onClick) {
 
 async function renderPdf(container) {
   const src = container.dataset.src;
-  const pdf = await pdfjsLib.getDocument({ url: src }).promise;
+  const pdf = await pdfjsLib.getDocument({ url: src, wasmUrl }).promise;
   const total = pdf.numPages;
   let zoom = 1;
   let current = 1;
@@ -124,6 +130,17 @@ async function renderPdf(container) {
     download,
     createButton('Print', 'Open the PDF to print', () => window.open(src, '_blank', 'noopener'))
   );
+
+  const sizeClass = container.classList.contains('bears-pdfviewer-size-small') ? 'btn-sm'
+    : container.classList.contains('bears-pdfviewer-size-large') ? 'btn-lg' : '';
+
+  toolbar.querySelectorAll('.bears-pdfviewer-button').forEach((button) => {
+    button.classList.add('btn');
+
+    if (sizeClass) {
+      button.classList.add(sizeClass);
+    }
+  });
 
   container.append(toolbar, pages);
 
