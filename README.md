@@ -36,6 +36,7 @@ Content plugin (**System → Plugins → Content - Bears PDF Viewer**):
 | Default height | `800` | Height in pixels of the viewing area when none is given in the article |
 | Dark mode | No | Dark viewer colors and inverted PDF pages. Overrides the color settings below |
 | Toolbar background | empty | Toolbar color. Empty uses the template color (Layla: `--base-color`) |
+| Frame background | empty | Background behind the PDF pages. Empty uses the template accent color (Layla: `--button-color`) |
 | Button background | empty | Button color. Empty uses the template color (Layla: `--button-color`) |
 | Button hover background | empty | Hover color. Empty uses the template color (Layla: `--button-hover-color`) |
 | Button text color | empty | Button text color. Empty uses the template color (Layla: `--primary`) |

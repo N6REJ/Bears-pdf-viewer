@@ -65,6 +65,12 @@
 						label="PLG_CONTENT_BEARS_PDFVIEWER_TOOLBAR_BACKGROUND"
 						description="PLG_CONTENT_BEARS_PDFVIEWER_TOOLBAR_BACKGROUND_DESC" />
 				<field
+						name="frame_background"
+						type="color"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_FRAME_BACKGROUND"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_FRAME_BACKGROUND_DESC" />
+				<field
 						name="button_background"
 						type="color"
 						default=""

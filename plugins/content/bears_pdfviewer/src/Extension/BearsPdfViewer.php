@@ -38,6 +38,7 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
     {
         $properties = [
             'toolbar_background'      => '--bears-pdfviewer-toolbar-bg',
+            'frame_background'        => '--bears-pdfviewer-frame-bg',
             'button_background'       => '--bears-pdfviewer-button-bg',
             'button_hover_background' => '--bears-pdfviewer-button-hover-bg',
             'button_text_color'       => '--bears-pdfviewer-button-color',
