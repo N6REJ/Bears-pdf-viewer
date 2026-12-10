@@ -34,6 +34,27 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
      */
     private const PATTERN = '#\{pdf(?:\s+height=(\d+))?\}\s*(.*?)\s*\{/pdf\}#i';
 
+    private function themeStyle(): string
+    {
+        $properties = [
+            'toolbar_background'      => '--bears-pdfviewer-toolbar-bg',
+            'button_background'       => '--bears-pdfviewer-button-bg',
+            'button_hover_background' => '--bears-pdfviewer-button-hover-bg',
+            'button_text_color'       => '--bears-pdfviewer-button-color',
+        ];
+        $style = '';
+
+        foreach ($properties as $param => $property) {
+            $color = trim((string) $this->params->get($param, ''));
+
+            if (preg_match('/^#[0-9a-f]{3}([0-9a-f]{3})?$/i', $color)) {
+                $style .= $property . ':' . $color . ';';
+            }
+        }
+
+        return $style;
+    }
+
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
@@ -54,10 +75,15 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
         $folder        = trim((string) $this->params->get('allowed_folder', 'images'), '/') ?: 'images';
         $defaultHeight = (int) $this->params->get('default_height', 800) ?: 800;
         $found         = 0;
+        $darkMode      = (bool) $this->params->get('dark_mode', 0);
+        $themeStyle    = $darkMode ? '' : $this->themeStyle();
+        $darkClass     = $darkMode ? ' bears-pdfviewer-dark' : '';
+        $size          = (string) $this->params->get('button_size', 'medium');
+        $sizeClass     = \in_array($size, ['small', 'medium', 'large'], true) ? ' bears-pdfviewer-size-' . $size : '';
 
         $article->text = preg_replace_callback(
             self::PATTERN,
-            function (array $matches) use ($folder, $defaultHeight, &$found): string {
+            function (array $matches) use ($folder, $defaultHeight, $themeStyle, $darkClass, $sizeClass, &$found): string {
                 $found++;
 
                 $height = !empty($matches[1]) ? (int) $matches[1] : $defaultHeight;
@@ -80,7 +106,7 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
                         . '<script type="module" src="' . $base . '/js/pdfembed.js"></script>';
                 }
 
-                return $assets . '<div class="bears-pdfviewer" data-src="' . $url . '" style="height:' . $height . 'px">'
+                return $assets . '<div class="bears-pdfviewer' . $sizeClass . $darkClass . '" data-src="' . $url . '" style="height:' . $height . 'px;' . $themeStyle . '">'
                     . '<p class="bears-pdfviewer-fallback"><a href="' . $url . '" target="_blank" rel="noopener">'
                     . Text::_('PLG_CONTENT_BEARS_PDFVIEWER_OPEN') . '</a></p>'
                     . '</div>';

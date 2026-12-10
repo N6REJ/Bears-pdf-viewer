@@ -47,6 +47,52 @@
 						label="PLG_CONTENT_BEARS_PDFVIEWER_DEFAULT_HEIGHT"
 						description="PLG_CONTENT_BEARS_PDFVIEWER_DEFAULT_HEIGHT_DESC" />
 			</fieldset>
+			<fieldset name="appearance" label="PLG_CONTENT_BEARS_PDFVIEWER_APPEARANCE">
+				<field
+						name="dark_mode"
+						type="radio"
+						default="0"
+						class="btn-group btn-group-yesno"
+						label="PLG_CONTENT_BEARS_PDFVIEWER_DARK_MODE"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_DARK_MODE_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+						name="toolbar_background"
+						type="color"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_TOOLBAR_BACKGROUND"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_TOOLBAR_BACKGROUND_DESC" />
+				<field
+						name="button_background"
+						type="color"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_BACKGROUND"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_BACKGROUND_DESC" />
+				<field
+						name="button_hover_background"
+						type="color"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_HOVER_BACKGROUND"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_HOVER_BACKGROUND_DESC" />
+				<field
+						name="button_text_color"
+						type="color"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_TEXT_COLOR"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_TEXT_COLOR_DESC" />
+				<field
+						name="button_size"
+						type="list"
+						default="medium"
+						label="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_SIZE"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_BUTTON_SIZE_DESC">
+					<option value="small">PLG_CONTENT_BEARS_PDFVIEWER_SIZE_SMALL</option>
+					<option value="medium">PLG_CONTENT_BEARS_PDFVIEWER_SIZE_MEDIUM</option>
+					<option value="large">PLG_CONTENT_BEARS_PDFVIEWER_SIZE_LARGE</option>
+				</field>
+			</fieldset>
 		</fields>
 	</config>
 </extension>

@@ -21,7 +21,7 @@
 	align-items: center;
 	gap: 6px;
 	padding: 6px 8px;
-	background: #3b3f42;
+	background: var(--bears-pdfviewer-toolbar-bg, var(--base-color, #3b3f42));
 	color: #fff;
 	font-size: 14px;
 }
@@ -32,8 +32,8 @@
 	padding: 2px 8px;
 	border: 1px solid #888;
 	border-radius: 3px;
-	background: #fff;
-	color: #222;
+	background: var(--bears-pdfviewer-button-bg, var(--button-color, #fff));
+	color: var(--bears-pdfviewer-button-color, var(--primary, #222));
 	font-size: 14px;
 	line-height: 1.4;
 	text-align: center;
@@ -43,8 +43,26 @@
 
 .bears-pdfviewer-button:hover,
 .bears-pdfviewer-button:focus {
-	background: #ddd;
-	color: #000;
+	background: var(--bears-pdfviewer-button-hover-bg, var(--button-hover-color, #ddd));
+	color: var(--bears-pdfviewer-button-color, var(--primary, #000));
+}
+
+.bears-pdfviewer-size-small .bears-pdfviewer-button {
+	padding: 0 6px;
+	font-size: 12px;
+}
+
+.bears-pdfviewer-size-small .bears-pdfviewer-toolbar {
+	font-size: 12px;
+}
+
+.bears-pdfviewer-size-large .bears-pdfviewer-button {
+	padding: 6px 14px;
+	font-size: 18px;
+}
+
+.bears-pdfviewer-size-large .bears-pdfviewer-toolbar {
+	font-size: 18px;
 }
 
 .bears-pdfviewer-page-input {
@@ -74,4 +92,34 @@
 	padding: 1em;
 	border: 1px solid #c00;
 	color: #c00;
+}
+
+.bears-pdfviewer-dark {
+	--bears-pdfviewer-toolbar-bg: #1b1b1b;
+	--bears-pdfviewer-button-bg: #333;
+	--bears-pdfviewer-button-hover-bg: #4a4a4a;
+	--bears-pdfviewer-button-color: #eee;
+	border-color: #333;
+	background: #0f0f0f;
+	color: #eee;
+}
+
+.bears-pdfviewer-dark .bears-pdfviewer-button {
+	border-color: #555;
+}
+
+.bears-pdfviewer-dark .bears-pdfviewer-fallback {
+	background: #1b1b1b;
+	color: #eee;
+}
+
+.bears-pdfviewer-dark .bears-pdfviewer-page-input {
+	background: #222;
+	color: #eee;
+	border: 1px solid #555;
+}
+
+.bears-pdfviewer-dark .bears-pdfviewer-page {
+	box-shadow: none;
+	filter: invert(1) hue-rotate(180deg);
 }

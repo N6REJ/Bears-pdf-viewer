@@ -34,6 +34,14 @@ Content plugin (**System → Plugins → Content - Bears PDF Viewer**):
 | --- | --- | --- |
 | Allowed folder | `images` | Folder, relative to the site root, that PDFs must be in |
 | Default height | `800` | Height in pixels of the viewing area when none is given in the article |
+| Dark mode | No | Dark viewer colors and inverted PDF pages. Overrides the color settings below |
+| Toolbar background | empty | Toolbar color. Empty uses the template color (Layla: `--base-color`) |
+| Button background | empty | Button color. Empty uses the template color (Layla: `--button-color`) |
+| Button hover background | empty | Hover color. Empty uses the template color (Layla: `--button-hover-color`) |
+| Button text color | empty | Button text color. Empty uses the template color (Layla: `--primary`) |
+| Button size | Medium | Small, medium, or large toolbar buttons and text |
+
+Color settings take effect on the page immediately after the cache is cleared. Templates that don't define these CSS variables use the built-in colors when a setting is empty.
 
 The editor button has no settings. It inserts paths for files in the Media Manager's local `images` adapter, in the form `images/...`. If you change **Allowed folder**, the button will still insert `images/...` tags, which the content plugin will reject. Keep the allowed folder as `images` unless you only type tags by hand.
 
