@@ -1,6 +1,8 @@
 .bears-pdfviewer {
 	position: relative;
 	overflow: auto;
+	box-sizing: border-box;
+	max-width: 100%;
 	margin: 1em 0;
 	border: 1px solid var(--button-color, #ccc);
 	background: var(--bears-pdfviewer-frame-bg, var(--button-color, #525659));

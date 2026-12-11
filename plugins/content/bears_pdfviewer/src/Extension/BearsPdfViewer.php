@@ -27,12 +27,66 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
     protected $autoloadLanguage = true;
 
     /**
-     * Matches {pdf}path/file.pdf{/pdf} and {pdf height=800}path/file.pdf{/pdf}
+     * Matches {pdf}path/file.pdf{/pdf}, {pdf height=800}...{/pdf},
+     * {pdf width=600}...{/pdf} and {pdf width=75% height=600}...{/pdf}
      *
      * @var    string
      * @since  2026.12.08
      */
-    private const PATTERN = '#\{pdf(?:\s+height=(\d+))?\}\s*(.*?)\s*\{/pdf\}#i';
+    private const PATTERN = '#\{pdf([^}]*)\}\s*(.*?)\s*\{/pdf\}#i';
+
+    /**
+     * Matches height=800, width=600, width="75%" and width='75%'
+     *
+     * @var    string
+     * @since  2026.12.11
+     */
+    private const TAG_ATTRIBUTE = '#\b(height|width)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\']+)#i';
+
+    /**
+     * Reads height and width from the text inside the opening tag.
+     *
+     * @return  array{height: string, width: string}
+     *
+     * @since   2026.12.11
+     */
+    private function tagAttributes(string $attributes): array
+    {
+        $values = ['height' => '', 'width' => ''];
+
+        if (preg_match_all(self::TAG_ATTRIBUTE, $attributes, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as $match) {
+                $values[strtolower($match[1])] = trim($match[2], '"\'');
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Converts a width setting to a CSS length. Pixels ("600", "600px") and
+     * percentages ("75%") are accepted; anything else is ignored.
+     *
+     * @since   2026.12.11
+     */
+    private function widthValue(string $width): string
+    {
+        $width = strtolower(trim($width));
+
+        if (preg_match('#^(\d{1,4})(?:px)?$#', $width, $match)) {
+            $pixels = (int) $match[1];
+
+            return $pixels >= 100 ? $pixels . 'px' : '';
+        }
+
+        if (preg_match('#^(\d{1,3})%$#', $width, $match)) {
+            $percent = (int) $match[1];
+
+            return $percent >= 10 && $percent <= 100 ? $percent . '%' : '';
+        }
+
+        return '';
+    }
 
     private function themeStyle(): string
     {
@@ -105,6 +159,7 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
 
         $folder        = trim((string) $this->params->get('allowed_folder', 'images'), '/') ?: 'images';
         $defaultHeight = (int) $this->params->get('default_height', 800) ?: 800;
+        $defaultWidth  = $this->widthValue((string) $this->params->get('default_width', ''));
         $found         = 0;
         $darkMode      = (bool) $this->params->get('dark_mode', 0);
         $themeStyle    = $darkMode ? '' : $this->themeStyle();
@@ -115,11 +170,13 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
 
         $article->text = preg_replace_callback(
             self::PATTERN,
-            function (array $matches) use ($folder, $defaultHeight, $themeStyle, $darkClass, $sizeClass, $assetVersion, &$found): string {
+            function (array $matches) use ($folder, $defaultHeight, $defaultWidth, $themeStyle, $darkClass, $sizeClass, $assetVersion, &$found): string {
                 $found++;
 
-                $height = !empty($matches[1]) ? (int) $matches[1] : $defaultHeight;
-                $path   = trim($matches[2]);
+                $attributes = $this->tagAttributes($matches[1]);
+                $height     = (int) $attributes['height'] > 0 ? (int) $attributes['height'] : $defaultHeight;
+                $width      = $this->widthValue($attributes['width']) ?: $defaultWidth;
+                $path       = trim($matches[2]);
 
                 if (
                     str_contains($path, '..')
@@ -130,6 +187,9 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
 
                 $url = htmlspecialchars(Uri::root(true) . '/' . $path, ENT_QUOTES, 'UTF-8');
 
+                // Center a viewer that is narrower than the article column.
+                $widthStyle = $width !== '' ? 'width:' . $width . ';margin-left:auto;margin-right:auto;' : '';
+
                 $assets = '';
 
                 if ($found === 1) {
@@ -138,7 +198,7 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
                         . '<script type="module" src="' . $base . '/js/pdfembed.js?v=' . $assetVersion . '"></script>';
                 }
 
-                return $assets . '<div class="bears-pdfviewer' . $sizeClass . $darkClass . '" data-src="' . $url . '" style="height:' . $height . 'px;' . $themeStyle . '">'
+                return $assets . '<div class="bears-pdfviewer' . $sizeClass . $darkClass . '" data-src="' . $url . '" style="height:' . $height . 'px;' . $widthStyle . $themeStyle . '">'
                     . '<p class="bears-pdfviewer-fallback"><a href="' . $url . '" target="_blank" rel="noopener">'
                     . Text::_('PLG_CONTENT_BEARS_PDFVIEWER_OPEN') . '</a></p>'
                     . '</div>';

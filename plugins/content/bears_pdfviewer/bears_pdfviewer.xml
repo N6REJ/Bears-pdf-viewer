@@ -46,6 +46,12 @@
 						step="10"
 						label="PLG_CONTENT_BEARS_PDFVIEWER_DEFAULT_HEIGHT"
 						description="PLG_CONTENT_BEARS_PDFVIEWER_DEFAULT_HEIGHT_DESC" />
+				<field
+						name="default_width"
+						type="text"
+						default=""
+						label="PLG_CONTENT_BEARS_PDFVIEWER_DEFAULT_WIDTH"
+						description="PLG_CONTENT_BEARS_PDFVIEWER_DEFAULT_WIDTH_DESC" />
 			</fieldset>
 			<fieldset name="appearance" label="PLG_CONTENT_BEARS_PDFVIEWER_APPEARANCE">
 				<field

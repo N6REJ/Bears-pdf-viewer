@@ -20,9 +20,13 @@ Put a PDF inside the allowed folder (default `images/`), then add one of these t
 ```
 {pdf}images/manual.pdf{/pdf}
 {pdf height=800}images/manual.pdf{/pdf}
+{pdf width=600}images/manual.pdf{/pdf}
+{pdf height=600 width=75%}images/manual.pdf{/pdf}
 ```
 
 - The height is in pixels. If omitted, the plugin's **Default height** setting is used.
+- The width is in pixels (`600` or `600px`) or a percentage of the article column (`75%`). If omitted, the plugin's **Default width** setting is used; when that is empty too, the viewer fills the column. A viewer narrower than the column is centered, and never wider than the column on small screens.
+- Both attributes can be given in either order, and each may be quoted (`width="75%"`).
 - The PDF path must be inside the **Allowed folder** and end in `.pdf`. Anything else shows an error message instead of the PDF.
 - If JavaScript is off or pdf.js fails to load, visitors see an "Open the PDF in a new tab" link.
 
@@ -34,6 +38,7 @@ Content plugin (**System → Plugins → Content - Bears PDF Viewer**):
 | --- | --- | --- |
 | Allowed folder | `images` | Folder, relative to the site root, that PDFs must be in |
 | Default height | `800` | Height in pixels of the viewing area when none is given in the article |
+| Default width | empty | Width of the viewing area when none is given in the article: pixels (`600`) or a percentage of the column (`75%`). Empty uses the full column width |
 | Dark mode | No | Dark viewer colors and inverted PDF pages. Overrides the color settings below |
 | Toolbar background | empty | Toolbar color. Empty uses the template color (Layla: `--base-color`) |
 | Border color | empty | Border color of the viewer's buttons and page-number box. Empty uses the template accent color (Layla: `--button-color`). Dark mode overrides it |

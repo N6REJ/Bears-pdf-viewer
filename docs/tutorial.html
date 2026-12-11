@@ -102,7 +102,9 @@ th { background: #e8eef7; }
 <tr><th>Setting</th><th>Default</th><th>Purpose</th></tr>
 <tr><td>Allowed folder</td><td>images</td><td>The folder, relative to the site root, where PDF files must be stored.</td></tr>
 <tr><td>Default height</td><td>800</td><td>Height in pixels of the viewing area when the article doesn't give one.</td></tr>
+<tr><td>Default width</td><td>empty</td><td>Width of the viewing area when the article doesn't give one: pixels (<code>600</code>) or a percentage of the column (<code>75%</code>). Empty uses the full column width.</td></tr>
 </table>
+<p>For example, set <b>Default height</b> to <code>600</code> and <b>Default width</b> to <code>75%</code>, save, and every tag becomes 600&nbsp;px high and three quarters of the column wide. A tag can still override either value.</p>
 
 <h3>Appearance</h3>
 <p>Leave the color settings empty to use the template's colors. On Layla templates, the viewer follows the theme automatically.</p>
@@ -132,8 +134,10 @@ th { background: #e8eef7; }
 <h3>Option B: Type the tag</h3>
 <p>Upload the PDF into the allowed folder, for example <code>images/</code>, and type one of these tags in the article:</p>
 <pre>{pdf}images/manual.pdf{/pdf}
-{pdf height=600}images/manual.pdf{/pdf}</pre>
-<p>The number after <code>height=</code> is in pixels. Without it, the default height is used.</p>
+{pdf height=600}images/manual.pdf{/pdf}
+{pdf width=600}images/manual.pdf{/pdf}
+{pdf height=600 width=75%}images/manual.pdf{/pdf}</pre>
+<p>The number after <code>height=</code> is in pixels. <code>width=</code> takes pixels (<code>600</code> or <code>600px</code>) or a percentage of the article column (<code>75%</code>). Without them, the default height and width settings are used. A viewer narrower than the column is centered.</p>
 
 <div class="warn"><b>Only one PDF per tag.</b> Each tag shows one PDF. Use a separate tag for each document.</div>
 
