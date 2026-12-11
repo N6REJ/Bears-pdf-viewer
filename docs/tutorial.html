@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bears PDF Viewer: Installation and Usage</title>
+<style>
+@page { size: letter; margin: 0.75in; }
+body {
+	font-family: Raleway, Arial, Helvetica, sans-serif;
+	font-size: 11.5pt;
+	line-height: 1.5;
+	color: #222;
+	max-width: 7.0in;
+	margin: 0 auto;
+}
+h1 { font-size: 24pt; color: #3f78c0; border-bottom: 3px solid #3f78c0; padding-bottom: 6px; }
+h2 { font-size: 16pt; color: #3f78c0; margin-top: 28px; page-break-after: avoid; }
+h3 { font-size: 12.5pt; margin-top: 18px; page-break-after: avoid; }
+code, pre { font-family: Consolas, "Courier New", monospace; font-size: 10pt; }
+pre { background: #f3f5f8; border: 1px solid #d5dbe5; padding: 8px 10px; white-space: pre-wrap; page-break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; page-break-inside: avoid; }
+th, td { border: 1px solid #c7ced9; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #e8eef7; }
+.note { border-left: 4px solid #3f78c0; background: #eef4fb; padding: 8px 12px; margin: 12px 0; }
+.warn { border-left: 4px solid #c00; background: #fdeeee; padding: 8px 12px; margin: 12px 0; }
+.toc li { margin: 2px 0; }
+.small { font-size: 9.5pt; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>Bears PDF Viewer</h1>
+<p class="small">Installation and usage guide for version 2026.12.08</p>
+
+<p>The Bears PDF Viewer shows PDF files inside Joomla articles. Visitors read the document right on the page, with a toolbar for page navigation, zoom, download, and print. It works on desktop and mobile browsers, and it doesn't use iframes.</p>
+
+<h2>Contents</h2>
+<ol class="toc">
+<li>What you get</li>
+<li>Requirements</li>
+<li>Installing the package</li>
+<li>Adding the pdf.js files</li>
+<li>Settings</li>
+<li>Adding a PDF to an article</li>
+<li>Using the toolbar</li>
+<li>Troubleshooting</li>
+</ol>
+
+<h2>1. What you get</h2>
+<p>The package installs two plugins:</p>
+<table>
+<tr><th>Plugin</th><th>What it does</th></tr>
+<tr><td>Content - Bears PDF Viewer</td><td>Shows the PDF inside the article, wherever the <code>{pdf}</code> tag appears.</td></tr>
+<tr><td>Editors Button - Bears PDF</td><td>Adds a PDF item to the editor's Joomla menu, so authors can pick a file from the Media Manager.</td></tr>
+</table>
+
+<h2>2. Requirements</h2>
+<ul>
+<li>Joomla 5.1 or later (5.x or 6.x)</li>
+<li>A modern browser (Chrome, Edge, Firefox, or Safari)</li>
+<li>The pdf.js files, described in section 4</li>
+<li>For the editor button: TinyMCE, or JCE with its Joomla extension buttons enabled</li>
+</ul>
+
+<h2>3. Installing the package</h2>
+<ol>
+<li>Download the package ZIP from the GitHub releases page. The file is named <code>pkg_bears_pdfviewer_&lt;version&gt;.zip</code>.</li>
+<li>In the Joomla administrator, go to <b>System → Install → Extensions</b>.</li>
+<li>Drag the ZIP onto the upload area, or choose it with <b>Select Package File</b>, and click <b>Upload &amp; Install</b>.</li>
+<li>Wait for the message <i>Installing package was successful</i>.</li>
+</ol>
+<p>On a fresh install, both plugins are enabled automatically. To check, go to <b>System → Plugins</b> and search for <code>bears</code>. You should see <b>Content - Bears PDF Viewer</b> and <b>Editors Button - Bears PDF</b>, both enabled.</p>
+<div class="note"><b>Updating:</b> Installing a newer package over an old one keeps your settings. A plugin you disabled stays disabled.</div>
+
+<h2>4. Adding the pdf.js files</h2>
+<p>The viewer uses Mozilla's pdf.js library to draw each page. The package doesn't include the library, so the files must be added to the plugin before the viewer will work.</p>
+<p>The files go in this folder on the site:</p>
+<pre>media/plg_content_bears_pdfviewer/js/pdfjs/
+    pdf.mjs
+    pdf.worker.mjs
+    wasm/
+        jbig2.wasm
+        openjpeg.wasm
+        qcms_bg.wasm</pre>
+<p>They come from the <code>pdfjs-dist</code> npm package: the first two from its <code>build</code> folder, the <code>.wasm</code> files from its <code>wasm</code> folder. The matching pdf.js version is 6.5.438.</p>
+<ol>
+<li>Download <code>pdf.mjs</code> and <code>pdf.worker.mjs</code> from the pdf.js build, and <code>jbig2.wasm</code>, <code>openjpeg.wasm</code>, and <code>qcms_bg.wasm</code> from the package's <code>wasm</code> folder.</li>
+<li>Upload them with your file manager or FTP. Put the two scripts in <code>media/plg_content_bears_pdfviewer/js/pdfjs/</code> and create a <code>wasm</code> folder inside it for the three <code>.wasm</code> files.</li>
+<li>Set the file permissions to 644 and the folder permissions to 755.</li>
+<li>Open <code>https://yoursite.example/media/plg_content_bears_pdfviewer/js/pdfjs/pdf.mjs</code> in a browser. It should show the code, not an error.</li>
+</ol>
+<div class="note"><b>Why the wasm files matter:</b> pdf.js 6 uses them to decode scanned PDFs. Without <code>jbig2.wasm</code>, a scanned page appears as a blank white sheet while the rest of the viewer works normally.</div>
+<div class="warn"><b>If you get a 403 error</b> when you open those URLs, the server is refusing the folder. Check the folder permissions, and check any security extension or firewall that might block <code>.mjs</code> or <code>.wasm</code> files or the <code>pdfjs</code> folder.</div>
+<div class="note"><b>Using Admin Tools?</b> Its .htaccess Maker only allows the file types you list, and <code>.wasm</code> is not in its default list. Open <b>Components → Admin Tools → .htaccess Maker</b>, add <code>mjs</code> and <code>wasm</code> to <b>Frontend file types allowed in selected directories</b> (and to the backend list if backend protection is on), then click <b>Save and Create .htaccess</b>. Without that, the wasm file returns 403 and scanned PDFs stay blank.</div>
+<div class="note"><b>Admin Tools also sends a Content-Security-Policy.</b> Its <b>Disable client-side risky behavior in frontend static content</b> option adds <code>script-src 'none'</code> to files under <code>/media</code>. The pdf.js worker inherits that policy and cannot use its WebAssembly decoders, so scans stay blank even when the wasm file loads. The package includes <code>media/plg_content_bears_pdfviewer/js/.htaccess</code>, which removes the header for that folder, so nothing needs doing on Apache or LiteSpeed. If you would rather not use that file, add <code>media/plg_content_bears_pdfviewer/js</code> to Admin Tools' <b>Allow direct access, except .php files, to these directories</b> list instead.</div>
+
+<h2>5. Settings</h2>
+<p>Go to <b>System → Plugins → Content - Bears PDF Viewer</b>.</p>
+
+<h3>Basic</h3>
+<table>
+<tr><th>Setting</th><th>Default</th><th>Purpose</th></tr>
+<tr><td>Allowed folder</td><td>images</td><td>The folder, relative to the site root, where PDF files must be stored.</td></tr>
+<tr><td>Default height</td><td>800</td><td>Height in pixels of the viewing area when the article doesn't give one.</td></tr>
+</table>
+
+<h3>Appearance</h3>
+<p>Leave the color settings empty to use the template's colors. On Layla templates, the viewer follows the theme automatically.</p>
+<table>
+<tr><th>Setting</th><th>Purpose</th></tr>
+<tr><td>Dark mode</td><td>Uses dark colors and inverts the PDF pages. Overrides the color settings below.</td></tr>
+<tr><td>Toolbar background</td><td>Color of the toolbar at the top of the viewer.</td></tr>
+<tr><td>Frame background</td><td>Color of the area behind the PDF pages.</td></tr>
+<tr><td>Button background</td><td>Color of the toolbar buttons.</td></tr>
+<tr><td>Button hover background</td><td>Color of a button when the mouse is over it.</td></tr>
+<tr><td>Button text color</td><td>Text color of the toolbar buttons.</td></tr>
+<tr><td>Button size</td><td>Small, medium (default), or large toolbar buttons.</td></tr>
+</table>
+<div class="note"><b>Note:</b> Color changes appear after you clear the cache under <b>System → Clear Cache</b>.</div>
+
+<h2>6. Adding a PDF to an article</h2>
+<h3>Option A: Use the editor button (recommended)</h3>
+<ol>
+<li>Edit the article.</li>
+<li>In the editor toolbar, click the menu with the <b>Joomla logo</b> (labeled <b>CMS Content</b> in TinyMCE).</li>
+<li>Choose <b>PDF</b>. The Media Manager opens.</li>
+<li>Find the PDF, select it, and click <b>Insert PDF</b>.</li>
+<li>The tag is inserted at the cursor, for example <code>{pdf}images/manual.pdf{/pdf}</code>.</li>
+<li>Save the article.</li>
+</ol>
+
+<h3>Option B: Type the tag</h3>
+<p>Upload the PDF into the allowed folder, for example <code>images/</code>, and type one of these tags in the article:</p>
+<pre>{pdf}images/manual.pdf{/pdf}
+{pdf height=600}images/manual.pdf{/pdf}</pre>
+<p>The number after <code>height=</code> is in pixels. Without it, the default height is used.</p>
+
+<div class="warn"><b>Only one PDF per tag.</b> Each tag shows one PDF. Use a separate tag for each document.</div>
+
+<h2>7. Using the toolbar</h2>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>‹ and ›</td><td>Go to the previous or next page.</td></tr>
+<tr><td>Page number box</td><td>Type a page number and press Enter to jump to it. The number updates as you scroll.</td></tr>
+<tr><td>− and +</td><td>Zoom out and in, in steps of 25%.</td></tr>
+<tr><td>Percentage</td><td>Current zoom. 100% is the full width of the viewer.</td></tr>
+<tr><td>Fit</td><td>Returns to 100%, the full width.</td></tr>
+<tr><td>Download</td><td>Saves the PDF to the visitor's computer.</td></tr>
+<tr><td>Print</td><td>Opens the PDF in a new browser tab, where it can be printed.</td></tr>
+</table>
+<p>If a visitor's browser can't show the viewer, the page shows the message <i>Open the PDF in a new tab</i>. The link opens the PDF directly.</p>
+
+<h2>8. Troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>What to check</th></tr>
+<tr><td>The article shows a grey box with only the "Open the PDF" link</td><td>Make sure <code>pdf.mjs</code> and <code>pdf.worker.mjs</code> are in the <code>pdfjs</code> folder (section 4). Then open the browser's developer tools (F12), and look at the Console for a <i>Bears PDF Viewer</i> error.</td></tr>
+<tr><td>A scanned PDF shows blank white pages, but the same PDF opens in a normal reader</td><td><code>jbig2.wasm</code> is missing from <code>js/pdfjs/wasm/</code>. See section 4. The Console shows a warning mentioning <code>wasmUrl</code>.</td></tr>
+<tr><td>The wasm file opens fine, but scanned pages are still blank, and the Console mentions <code>unsafe-eval</code> or <code>CompileError</code></td><td>A Content-Security-Policy is blocking WebAssembly, usually from Admin Tools. See the Admin Tools notes in section 4.</td></tr>
+<tr><td>The browser shows a 403 error for <code>pdf.mjs</code> or <code>jbig2.wasm</code></td><td>Check the folder and file permissions, and any firewall or security extension. With Admin Tools, add <code>mjs</code> and <code>wasm</code> to its allowed file types. See section 4.</td></tr>
+<tr><td>The article shows a message about the allowed folder</td><td>The PDF isn't in the allowed folder, or the path doesn't end in <code>.pdf</code>. Move the file, or change the allowed folder.</td></tr>
+<tr><td>The article shows a language key such as <code>PLG_CONTENT_BEARS_PDFVIEWER_OPEN</code></td><td>Reinstall the package, then clear the cache.</td></tr>
+<tr><td>The PDF button doesn't appear in the editor</td><td>Check that <b>Editors Button - Bears PDF</b> is enabled, that the TinyMCE toolbar includes the Joomla menu, and that your user account can edit articles.</td></tr>
+<tr><td>Changes to settings don't show</td><td>Clear the cache under <b>System → Clear Cache</b>, then reload the article. The viewer's files carry a version stamp, so the browser picks up plugin updates without a hard refresh.</td></tr>
+<tr><td>The viewer's colors don't match the theme</td><td>Leave the color settings empty to use the template's colors, or set them by hand. See section 5.</td></tr>
+</table>
+
+<p class="small">Bears PDF Viewer · Copyright © 2026 Troy Hall (N6REJ) · GNU General Public License version 3 or later · pdf.js is licensed under the Apache License 2.0.</p>
+
+</body>
+</html>

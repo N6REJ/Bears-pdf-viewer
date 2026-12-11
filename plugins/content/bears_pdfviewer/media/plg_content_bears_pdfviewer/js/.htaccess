@@ -1,0 +1,12 @@
+<IfModule mod_setenvif.c>
+	# Admin Tools' "Disable client-side risky behavior in frontend static
+	# content" flags this folder with disable_risky_behaviour, which adds
+	# "Content-Security-Policy: script-src 'none'" to every file. The pdf.js
+	# worker inherits that policy and then refuses to compile its WebAssembly
+	# decoders (JBIG2 and CCITT scans), leaving those pages blank.
+	SetEnvIf Request_URI "^/media/plg_content_bears_pdfviewer/js/" !disable_risky_behaviour
+</IfModule>
+
+<IfModule mod_headers.c>
+	Header always unset Content-Security-Policy
+</IfModule>

@@ -58,6 +58,34 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
         return $style;
     }
 
+    /**
+     * Joomla's media folder is served with a one year cache lifetime, so a
+     * changed asset keeps the old URL in browser caches. Stamping the URLs with
+     * the newest file time gives updates a new URL instead.
+     *
+     * @since  2026.12.10
+     */
+    private function assetVersion(): string
+    {
+        $files   = [
+            'css/pdfembed.css',
+            'js/pdfembed.js',
+            'js/pdfjs/pdf.mjs',
+            'js/pdfjs/pdf.worker.mjs',
+        ];
+        $version = 0;
+
+        foreach ($files as $file) {
+            $time = @filemtime(JPATH_SITE . '/media/plg_content_bears_pdfviewer/' . $file);
+
+            if ($time) {
+                $version = max($version, $time);
+            }
+        }
+
+        return $version ? (string) $version : '1';
+    }
+
     public static function getSubscribedEvents(): array
     {
         return ['onContentPrepare' => 'onContentPrepare'];
@@ -83,10 +111,11 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
         $darkClass     = $darkMode ? ' bears-pdfviewer-dark' : '';
         $size          = (string) $this->params->get('button_size', 'medium');
         $sizeClass     = \in_array($size, ['small', 'medium', 'large'], true) ? ' bears-pdfviewer-size-' . $size : '';
+        $assetVersion  = $this->assetVersion();
 
         $article->text = preg_replace_callback(
             self::PATTERN,
-            function (array $matches) use ($folder, $defaultHeight, $themeStyle, $darkClass, $sizeClass, &$found): string {
+            function (array $matches) use ($folder, $defaultHeight, $themeStyle, $darkClass, $sizeClass, $assetVersion, &$found): string {
                 $found++;
 
                 $height = !empty($matches[1]) ? (int) $matches[1] : $defaultHeight;
@@ -105,8 +134,8 @@ final class BearsPdfViewer extends CMSPlugin implements SubscriberInterface
 
                 if ($found === 1) {
                     $base   = Uri::root(true) . '/media/plg_content_bears_pdfviewer';
-                    $assets = '<link rel="stylesheet" href="' . $base . '/css/pdfembed.css">'
-                        . '<script type="module" src="' . $base . '/js/pdfembed.js"></script>';
+                    $assets = '<link rel="stylesheet" href="' . $base . '/css/pdfembed.css?v=' . $assetVersion . '">'
+                        . '<script type="module" src="' . $base . '/js/pdfembed.js?v=' . $assetVersion . '"></script>';
                 }
 
                 return $assets . '<div class="bears-pdfviewer' . $sizeClass . $darkClass . '" data-src="' . $url . '" style="height:' . $height . 'px;' . $themeStyle . '">'

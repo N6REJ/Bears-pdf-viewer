@@ -1,8 +1,14 @@
-import * as pdfjsLib from './pdfjs/pdf.mjs';
+const moduleUrl = new URL(import.meta.url);
 
-const pdfjsDir = new URL('./pdfjs/', import.meta.url);
+// The plugin appends ?v=<newest asset time> when it emits the script tag.
+// Forwarding it here gives the module, the worker and the wasm a fresh URL
+// whenever the plugin is updated, instead of a one year old cached copy.
+const version  = moduleUrl.search;
+const pdfjsDir = new URL('./pdfjs/', moduleUrl);
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.mjs', pdfjsDir).href;
+const pdfjsLib = await import(new URL(`pdf.mjs${version}`, pdfjsDir).href);
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(`pdf.worker.mjs${version}`, pdfjsDir).href;
 
 // pdf.js 6 decodes JBIG2 and CCITT scanned images with a WebAssembly module.
 // Without wasmUrl, those pages render blank.

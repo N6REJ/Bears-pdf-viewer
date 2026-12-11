@@ -46,6 +46,8 @@ Content plugin (**System → Plugins → Content - Bears PDF Viewer**):
 
 Color settings take effect on the page immediately after the cache is cleared. Templates that don't define these CSS variables use the built-in colors when a setting is empty.
 
+The plugin appends the newest asset file time to the CSS, viewer script, pdf.js module and worker URLs. Joomla serves `/media` files with a one year cache lifetime, so without that stamp a browser would keep using an old copy of the viewer long after an update.
+
 The editor button has no settings. It inserts paths for files in the Media Manager's local `images` adapter, in the form `images/...`. If you change **Allowed folder**, the button will still insert `images/...` tags, which the content plugin will reject. Keep the allowed folder as `images` unless you only type tags by hand.
 
 ## Requirements
@@ -122,6 +124,33 @@ The same two lists feed the nginx and IIS/`web.config` makers (Admin Tools 8.x),
 
 Without Admin Tools the viewer works on a stock Joomla `.htaccess`, because Joomla's default file does not restrict static file types.
 
+#### Admin Tools and the Content-Security-Policy
+
+There is a second, separate blocker. Admin Tools' **Disable client-side risky behavior in frontend static content** option sends this header with every file under `/media`:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'none';
+```
+
+The pdf.js worker inherits that policy, and a worker with `script-src 'none'` cannot compile WebAssembly. The wasm file loads (200, `application/wasm`), then the browser refuses it, and the page stays blank. The console shows:
+
+```
+#getWasmInstance: CompileError ... because 'unsafe-eval' is not an allowed source of script ...
+Unable to decode image "img_p0_1": "Jbig2Error: JBig2 failed to initialize"
+```
+
+The package ships `media/plg_content_bears_pdfviewer/js/.htaccess`, which clears the flag for that one folder and drops the header. It is installed with the plugin and needs no setup on Apache or LiteSpeed.
+
+If you prefer to keep the package free of `.htaccess` files, add the same folder to Admin Tools instead:
+
+1. **Components → Admin Tools for Joomla! → .htaccess Maker**
+2. Under **Exceptions**, add `media/plg_content_bears_pdfviewer/js` to **Allow direct access, except .php files, to these directories**.
+3. **Save and Create .htaccess**
+
+That entry both allows the files and skips the risky-behaviour CSP for them.
+
+On nginx the `.htaccess` file is ignored, because nginx does not read it. Add the equivalent exception to the Admin Tools nginx configuration, or drop the header for that path in your server block.
+
 ## Repository layout
 
 ```
@@ -141,8 +170,9 @@ Bears-pdf-viewer/
 - **Empty box, or the fallback link only:** Check that both pdf.js files exist in the `js/pdfjs/` folder. Then open the browser developer console and look for 404 errors or messages about the worker.
 - **"The PDF could not be shown" message:** The path doesn't match the allowed folder, doesn't end in `.pdf`, or contains `..`.
 - **Blank white pages in a PDF that opens fine elsewhere:** The PDF is a scan that pdf.js can't decode. Make sure `js/pdfjs/wasm/jbig2.wasm` is installed and the console shows no `wasmUrl` warning. Scanned PDFs from fax or office copiers usually need it.
+- **The wasm file returns 200 but scans are still blank:** A CSP from Admin Tools or your server is blocking WebAssembly. The console shows a `CompileError` mentioning `unsafe-eval`. See *Admin Tools and the Content-Security-Policy* above.
 - **Editor button does not appear:** Make sure **Editors Button - Bears PDF** is enabled, and that the editor's button settings don't hide third-party buttons.
-- **Content Security Policy blocks the viewer:** Allow scripts and workers from your own site (`script-src 'self'`, `worker-src 'self'`).
+- **Content Security Policy blocks the viewer:** Allow scripts and workers from your own site (`script-src 'self'`, `worker-src 'self'`), and allow WebAssembly (`'wasm-unsafe-eval'`).
 
 ## Development
 
