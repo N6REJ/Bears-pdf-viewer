@@ -2,12 +2,12 @@
 <extension type="plugin" group="editors-xtd" method="upgrade">
 	<name>PLG_EDITORS-XTD_BEARS_PDFBUTTON</name>
 	<author>N6REJ</author>
-	<creationDate>2026 December 10</creationDate>
+	<creationDate>2026 December 11</creationDate>
 	<copyright>Copyright (C) 2026 Troy Hall (N6REJ)</copyright>
 	<license>GNU General Public License version 3 or later; see LICENSE</license>
 	<authorEmail>troy@hallhome.us</authorEmail>
 	<authorUrl>https://hallhome.us</authorUrl>
-	<version>2026.12.10.1</version>
+	<version>2026.12.11</version>
 	<description>PLG_EDITORS-XTD_BEARS_PDFBUTTON_XML_DESCRIPTION</description>
 	<scriptfile>script.php</scriptfile>
 	<namespace path="src">N6REJ\Plugin\EditorsXtd\BearsPdfButton</namespace>
