@@ -3,29 +3,30 @@
   "owner": "N6REJ",
   "repo": "Bears-pdf-viewer",
   "visibility": "public",
-  "generatedAt": "2026-12-13T20:52:31.319Z",
+  "generatedAt": "2026-12-15T00:27:26.803Z",
   "stats": {
     "total": 41,
-    "day": 1,
+    "day": 0,
     "week": 31,
     "month": 31
   },
   "partial": {
-    "day": false,
+    "day": true,
     "week": true,
     "month": true
   },
   "snapshots": {
     "windowDays": 180,
-    "count": 5,
+    "count": 6,
     "firstDate": "2026-12-09",
-    "lastDate": "2026-12-13",
+    "lastDate": "2026-12-15",
     "series": {
       "2026-12-09": 10,
       "2026-12-10": 25,
       "2026-12-11": 33,
       "2026-12-12": 40,
-      "2026-12-13": 41
+      "2026-12-13": 41,
+      "2026-12-15": 41
     }
   },
   "profile": {
