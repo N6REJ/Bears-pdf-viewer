@@ -3,7 +3,7 @@
 Joomla 5 and 6 package that displays PDF files inside articles. It contains:
 
 - **Content - Bears PDF Viewer** (`plg_content_bears_pdfviewer`): renders `{pdf}...{/pdf}` tags with [pdf.js](https://github.com/mozilla/pdf.js), one canvas per page. No iframes are used, so PDFs look the same in every browser, including mobile.
-- **Editors Button - Bears PDF** (`plg_editors-xtd_pdfbutton`): adds a **PDF** button to the article editor. It opens the Media Manager, and inserts the tag for the PDF you pick.
+- **Button - Bears PDF Viewer** (`plg_editors-xtd_pdfbutton`): adds a **PDF** button to the article editor. It opens the Media Manager, and inserts the tag for the PDF you pick.
 
 ## Usage
 
@@ -176,7 +176,7 @@ Bears-pdf-viewer/
 - **"The PDF could not be shown" message:** The path doesn't match the allowed folder, doesn't end in `.pdf`, or contains `..`.
 - **Blank white pages in a PDF that opens fine elsewhere:** The PDF is a scan that pdf.js can't decode. Make sure `js/pdfjs/wasm/jbig2.wasm` is installed and the console shows no `wasmUrl` warning. Scanned PDFs from fax or office copiers usually need it.
 - **The wasm file returns 200 but scans are still blank:** A CSP from Admin Tools or your server is blocking WebAssembly. The console shows a `CompileError` mentioning `unsafe-eval`. See *Admin Tools and the Content-Security-Policy* above.
-- **Editor button does not appear:** Make sure **Editors Button - Bears PDF** is enabled, and that the editor's button settings don't hide third-party buttons.
+- **Editor button does not appear:** Make sure **Button - Bears PDF Viewer** is enabled, and that the editor's button settings don't hide third-party buttons.
 - **Content Security Policy blocks the viewer:** Allow scripts and workers from your own site (`script-src 'self'`, `worker-src 'self'`), and allow WebAssembly (`'wasm-unsafe-eval'`).
 
 ## Development

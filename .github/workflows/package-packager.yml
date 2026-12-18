@@ -17,6 +17,17 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      EXTENSION_NAME: pkg_bears_pdfviewer
+      EXTENSION_XML: pkg_bears_pdfviewer.xml
+      EXTENSION_TYPE: package
+      EXTENSION_CLIENT: site
+      TARGETPLATFORM_NAME: joomla
+      TARGETPLATFORM_VERSION: '(5|6).*'
+      COPYRIGHT_HOLDER: 'Troy Hall (N6REJ)'
+      COPYRIGHT_START_YEAR: '2026'
+      TIMEZONE: America/Chicago
+      GITHUB_TOKEN: ${{ secrets.GH_PAT }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7 # v7.0.1 (Node 24)
@@ -24,37 +35,270 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GH_PAT }}
 
-      - name: Joomla Extension Packager
-        uses: N6REJ/joomla-packager@2026.10.17.2 # 2026.10.17.2 - fixes inline SHA-256 cleanup to preserve feed XML
-        id: package
-        with:
-          extension-name: 'pkg_bears_pdfviewer'
-          extension-xml: 'pkg_bears_pdfviewer.xml'
-          extension-type: 'package'
-          # Feed matching: Joomla silently ignores entries missing client or
-          # targetplatform. Match Joomla 5 and 6 so J5.4 installs are offered
-          # the update too; only applied when updates.xml does not already
-          # declare them.
-          extension-client: 'site'
-          targetplatform-name: 'joomla'
-          targetplatform-version: '(5|6).*'
-          copyright-holder: 'Troy Hall (N6REJ)'
-          copyright-start-year: '2026'
-          license-file: 'LICENSE'
-          ignore-docs: 'true'
-          ignore-stats: 'true'
-          ignore-updates-xml: 'true'
-          github-token: ${{ secrets.GH_PAT }}
+      - name: Generate version and dates
+        id: set_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          CREATION_DATE=$(TZ="$TIMEZONE" date +'%Y %B %d')
+          CREATION_DATE_SHORT=$(TZ="$TIMEZONE" date +'%Y-%m-%d')
+          CURRENT_YEAR=$(TZ="$TIMEZONE" date +'%Y')
+          BASE_VERSION=$(TZ="$TIMEZONE" date +'%Y.%m.%d')
+
+          git fetch --tags --force
+          if git rev-parse -q --verify "refs/tags/${BASE_VERSION}" >/dev/null 2>&1; then
+            MATCHING_TAGS=$(git tag -l "${BASE_VERSION}.*")
+            if [ -z "$MATCHING_TAGS" ]; then
+              VERSION="${BASE_VERSION}.1"
+            else
+              HIGHEST_SUBVERSION=$(echo "$MATCHING_TAGS" | sed "s/^${BASE_VERSION}\\.//" | sort -n | tail -1)
+              VERSION="${BASE_VERSION}.$((HIGHEST_SUBVERSION + 1))"
+            fi
+          else
+            VERSION="$BASE_VERSION"
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "creation_date=$CREATION_DATE" >> "$GITHUB_OUTPUT"
+          echo "creation_date_short=$CREATION_DATE_SHORT" >> "$GITHUB_OUTPUT"
+          echo "current_year=$CURRENT_YEAR" >> "$GITHUB_OUTPUT"
+          echo "Using version: $VERSION"
+
+      - name: Update XML/PHP/language metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.set_version.outputs.version }}"
+          CREATION_DATE="${{ steps.set_version.outputs.creation_date }}"
+          CURRENT_YEAR="${{ steps.set_version.outputs.current_year }}"
+          START_YEAR="$COPYRIGHT_START_YEAR"
+          HOLDER="$COPYRIGHT_HOLDER"
+          if [ "$CURRENT_YEAR" -gt "$START_YEAR" ]; then
+            COPYRIGHT="Copyright (C) ${START_YEAR} - ${CURRENT_YEAR} ${HOLDER}"
+          else
+            COPYRIGHT="Copyright (C) ${CURRENT_YEAR} ${HOLDER}"
+          fi
+          export VERSION CREATION_DATE COPYRIGHT
+
+          python3 - <<'PY'
+          import os, pathlib, re
+
+          version = os.environ['VERSION']
+          creation = os.environ['CREATION_DATE']
+          copyright_line = os.environ['COPYRIGHT']
+
+          xml_files = [
+              pathlib.Path('pkg_bears_pdfviewer.xml'),
+              pathlib.Path('plugins/content/bears_pdfviewer/bears_pdfviewer.xml'),
+              pathlib.Path('plugins/editors-xtd/pdfbutton/pdfbutton.xml'),
+          ]
+          for p in xml_files:
+              s = p.read_text(encoding='utf-8')
+              s = re.sub(r'(<version>).*?(</version>)', r'\g<1>' + version + r'\g<2>', s, count=1)
+              s = re.sub(r'(<creationDate>).*?(</creationDate>)', r'\g<1>' + creation + r'\g<2>', s, count=1)
+              s = re.sub(r'(<copyright>).*?(</copyright>)', r'\g<1>' + copyright_line + r'\g<2>', s, count=1)
+              p.write_text(s, encoding='utf-8', newline='\n')
+
+          for p in pathlib.Path('.').rglob('*.php'):
+              if '.git' in p.parts:
+                  continue
+              s = p.read_text(encoding='utf-8')
+              new = s
+              new = re.sub(r'(@version\s+).*', r'\g<1>' + version, new)
+              new = re.sub(r'(Version\s*:\s*).*', r'\g<1>' + version, new)
+              new = re.sub(r'(@copyright\s+).*', r'\g<1>' + copyright_line, new)
+              if new != s:
+                  p.write_text(new, encoding='utf-8', newline='\n')
+
+          for p in pathlib.Path('.').rglob('*.ini'):
+              if '.git' in p.parts:
+                  continue
+              s = p.read_text(encoding='utf-8')
+              new = re.sub(r'^; Copyright \(C\).*$', '; ' + copyright_line, s, flags=re.MULTILINE)
+              if new != s:
+                  p.write_text(new, encoding='utf-8', newline='\n')
+          PY
+
+      - name: Build package
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.set_version.outputs.version }}"
+          ROOT="$PWD"
+          BUILD_DIR="$ROOT/build/${EXTENSION_NAME}_${VERSION}"
+          PKG_DIR="$BUILD_DIR/packages"
+          rm -rf "$ROOT/build" "$ROOT/dist"
+          mkdir -p "$PKG_DIR"
+
+          # Build installable plugin zips (contents at zip root).
+          (cd "$ROOT/plugins/content/bears_pdfviewer" && zip -qr "$PKG_DIR/plg_content_bears_pdfviewer.zip" . -x '*.DS_Store' -x 'Thumbs.db' -x '*.bak')
+          (cd "$ROOT/plugins/editors-xtd/pdfbutton" && zip -qr "$PKG_DIR/plg_editors-xtd_pdfbutton.zip" . -x '*.DS_Store' -x 'Thumbs.db' -x '*.bak')
+
+          cp "$ROOT/$EXTENSION_XML" "$BUILD_DIR/"
+          cp "$ROOT/LICENSE" "$BUILD_DIR/"
+
+          mkdir -p "$ROOT/dist"
+          (cd "$BUILD_DIR" && zip -qr "$ROOT/dist/${EXTENSION_NAME}_${VERSION}.zip" .)
+          echo "zip_path=dist/${EXTENSION_NAME}_${VERSION}.zip" >> "$GITHUB_OUTPUT"
+          echo "Built dist/${EXTENSION_NAME}_${VERSION}.zip"
+          echo "Package contents:"
+          unzip -l "$ROOT/dist/${EXTENSION_NAME}_${VERSION}.zip"
+
+      - name: Create GitHub Release
+        id: create_release
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.set_version.outputs.version }}"
+          ZIP="${{ steps.build.outputs.zip_path }}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG exists, uploading asset"
+            gh release upload "$TAG" "$ZIP" --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" "$ZIP" --repo "${{ github.repository }}" --title "$TAG Release" --generate-notes
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Joomla update feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.set_version.outputs.version }}"
+          UPDATES_XML="updates.xml"
+          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${VERSION}/${EXTENSION_NAME}_${VERSION}.zip"
+          ASSET_NAME="${EXTENSION_NAME}_${VERSION}.zip"
+
+          echo "Verifying release asset ${ASSET_NAME} exists..."
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if gh release view "$VERSION" --repo "${{ github.repository }}" --json assets --jq ".assets[].name" 2>/dev/null | grep -Fxq "$ASSET_NAME"; then
+              echo "Release asset confirmed: $ASSET_NAME"
+              break
+            fi
+            if [ "$attempt" -eq 10 ]; then
+              echo "::error::Release asset ${ASSET_NAME} for ${VERSION} not found, update feed NOT published"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          ASSET_DIR=$(mktemp -d)
+          trap 'rm -rf "$ASSET_DIR"' EXIT
+          gh release download "$VERSION" --repo "${{ github.repository }}" --pattern "$ASSET_NAME" --dir "$ASSET_DIR"
+          ZIP_SHA256=$(sha256sum "${ASSET_DIR}/${ASSET_NAME}" | cut -d' ' -f1)
+          if [[ ! "$ZIP_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Invalid SHA-256 for ${ASSET_NAME}"
+            exit 1
+          fi
+          export VERSION DOWNLOAD_URL ZIP_SHA256 EXTENSION_NAME EXTENSION_TYPE EXTENSION_CLIENT TARGETPLATFORM_NAME TARGETPLATFORM_VERSION
+
+          python3 - "$UPDATES_XML" <<'PY'
+          import os, sys, tempfile
+          from urllib.parse import urlsplit
+          import xml.etree.ElementTree as ET
+
+          path = sys.argv[1]
+          extension = os.environ['EXTENSION_NAME']
+          extension_type = os.environ['EXTENSION_TYPE']
+          extension_client = os.environ['EXTENSION_CLIENT']
+          version = os.environ['VERSION']
+          download_url = os.environ['DOWNLOAD_URL']
+          checksum = os.environ['ZIP_SHA256']
+          target_name = os.environ['TARGETPLATFORM_NAME']
+          target_version = os.environ['TARGETPLATFORM_VERSION']
+
+          if os.path.exists(path):
+              tree = ET.parse(path)
+              root = tree.getroot()
+          else:
+              root = ET.Element('updates')
+              tree = ET.ElementTree(root)
+          if root.tag != 'updates':
+              raise SystemExit('::error::Update feed root must be <updates>')
+
+          updates = root.findall('update')
+          matches = [e for e in updates
+                     if e.findtext('element') == extension or e.findtext('name') == extension
+                     or os.path.basename(urlsplit(e.findtext('downloads/downloadurl', default='')).path).startswith(extension + '_')]
+          if len(matches) > 1:
+              raise SystemExit(f'::error::Multiple update entries found for {extension}')
+          if matches:
+              update = matches[0]
+          elif not updates:
+              update = ET.SubElement(root, 'update')
+          elif len(updates) == 1:
+              update = updates[0]
+          else:
+              raise SystemExit(f'::error::No unique update entry found for {extension}')
+
+          defaults = {'name': 'Bears PDF Viewer', 'element': extension, 'type': extension_type, 'client': extension_client}
+          for tag, value in defaults.items():
+              el = update.find(tag)
+              if el is None:
+                  el = ET.SubElement(update, tag)
+              if not (el.text or '').strip():
+                  el.text = value
+
+          ver = update.find('version')
+          if ver is None:
+              ver = ET.SubElement(update, 'version')
+          ver.text = version
+
+          downloads = update.find('downloads')
+          if downloads is None:
+              downloads = ET.SubElement(update, 'downloads')
+          download = downloads.find('downloadurl')
+          if download is None:
+              download = ET.SubElement(downloads, 'downloadurl')
+          download.set('type', 'full')
+          download.set('format', 'zip')
+          download.text = download_url
+
+          sha_nodes = update.findall('sha256')
+          digest = sha_nodes[0] if sha_nodes else ET.Element('sha256')
+          for dup in sha_nodes[1:]:
+              update.remove(dup)
+          digest.text = checksum
+          if not sha_nodes:
+              update.append(digest)
+
+          tp = update.find('targetplatform')
+          if tp is None:
+              ET.SubElement(update, 'targetplatform', {'name': target_name, 'version': target_version})
+
+          ET.indent(tree, space='  ')
+          directory = os.path.dirname(os.path.abspath(path)) or '.'
+          os.makedirs(directory, exist_ok=True)
+          fd, temporary = tempfile.mkstemp(dir=directory, prefix='.updates-', suffix='.xml')
+          try:
+              with os.fdopen(fd, 'wb') as out:
+                  tree.write(out, encoding='utf-8', xml_declaration=True)
+              os.replace(temporary, path)
+          finally:
+              if os.path.exists(temporary):
+                  os.unlink(temporary)
+          print(f'Published {extension} {version} with SHA-256 {checksum}')
+          PY
 
       - name: Commit changes
         run: |
+          set -euo pipefail
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
-          
-          if git diff --exit-code; then
+          git add "$EXTENSION_XML" updates.xml CHANGELOG.md \
+            plugins/content/bears_pdfviewer/bears_pdfviewer.xml \
+            plugins/editors-xtd/pdfbutton/pdfbutton.xml \
+            plugins/content/bears_pdfviewer/language \
+            plugins/editors-xtd/pdfbutton/language \
+            plugins/content/bears_pdfviewer/script.php \
+            plugins/editors-xtd/pdfbutton/script.php \
+            plugins/content/bears_pdfviewer/src \
+            plugins/editors-xtd/pdfbutton/src 2>/dev/null || true
+          # Also stage any other source metadata files updated by the version bump.
+          git add -u
+          if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git add .
-            git commit -m "Update version to ${{ steps.package.outputs.version }} [skip ci]"
+            git commit -m "Update version to ${{ steps.set_version.outputs.version }} [skip ci]"
             git push origin main
           fi

@@ -10,9 +10,9 @@
 	<authorUrl>https://hallhome.us</authorUrl>
 	<version>2026.12.11</version>
 	<description><![CDATA[Displays PDF files in articles with pdf.js, and adds an editor button that inserts the PDF tag from the Media Manager.]]></description>
-	<files>
-		<file type="plugin" id="bears_pdfviewer" group="content">plugins/content/bears_pdfviewer</file>
-		<file type="plugin" id="pdfbutton" group="editors-xtd">plugins/editors-xtd/pdfbutton</file>
+	<files folder="packages">
+		<file type="plugin" id="bears_pdfviewer" group="content">plg_content_bears_pdfviewer.zip</file>
+		<file type="plugin" id="pdfbutton" group="editors-xtd">plg_editors-xtd_pdfbutton.zip</file>
 	</files>
 	<updateservers>
 		<server type="extension" priority="1" name="Bears PDF Viewer Updates">https://raw.githubusercontent.com/N6REJ/Bears-pdf-viewer/main/updates.xml</server>

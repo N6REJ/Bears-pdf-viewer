@@ -9,3 +9,8 @@
 
 # Qodo
 .godo
+
+# Build artifacts
+*.zip
+/build/
+/dist/
