@@ -3,7 +3,7 @@
 /**
  * Bears PDF Viewer
  *
- * @version     2026.12.11
+ * @version     2026.12.11.1
  * @package     Bears PDF Viewer
  * @author      N6REJ
  * @email       troy@hallhome.us
