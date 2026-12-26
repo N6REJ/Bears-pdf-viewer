@@ -19,30 +19,31 @@
   </defs>
   <rect class="bg" x="0" y="0" width="1000" height="360" rx="16" />
   <text class="title" x="64" y="34">N6REJ/Bears-pdf-viewer release downloads</text>
-  <text class="sub" x="64" y="352">Generated 2026-12-25</text>
+  <text class="sub" x="64" y="352">Generated 2026-12-26</text>
   <line x1="64" y1="52.00" x2="976" y2="52.00" class="grid"/>
-  <text x="56" y="56.00" text-anchor="end" class="axis">79</text>
+  <text x="56" y="56.00" text-anchor="end" class="axis">80</text>
   <line x1="64" y1="94.00" x2="976" y2="94.00" class="grid"/>
-  <text x="56" y="98.00" text-anchor="end" class="axis">66</text>
+  <text x="56" y="98.00" text-anchor="end" class="axis">67</text>
   <line x1="64" y1="136.00" x2="976" y2="136.00" class="grid"/>
   <text x="56" y="140.00" text-anchor="end" class="axis">53</text>
   <line x1="64" y1="178.00" x2="976" y2="178.00" class="grid"/>
   <text x="56" y="182.00" text-anchor="end" class="axis">40</text>
   <line x1="64" y1="220.00" x2="976" y2="220.00" class="grid"/>
-  <text x="56" y="224.00" text-anchor="end" class="axis">26</text>
+  <text x="56" y="224.00" text-anchor="end" class="axis">27</text>
   <line x1="64" y1="262.00" x2="976" y2="262.00" class="grid"/>
   <text x="56" y="266.00" text-anchor="end" class="axis">13</text>
   <line x1="64" y1="304.00" x2="976" y2="304.00" class="grid"/>
   <text x="56" y="308.00" text-anchor="end" class="axis">0</text>
-  <path d="M 64.00 304 L 64.00 272.10 L 124.80 224.25 L 185.60 198.73 L 246.40 176.41 L 307.20 173.22 L 368.00 173.22 L 428.80 170.03 L 489.60 170.03 L 550.40 134.94 L 611.20 64.76 L 672.00 64.76 L 732.80 52.00 L 793.60 52.00 L 854.40 52.00 L 915.20 52.00 L 976.00 52.00 L 976.00 304 Z" fill="url(#fill-total-trend-black)"/>
-  <polyline class="line" points="64.00,272.10 124.80,224.25 185.60,198.73 246.40,176.41 307.20,173.22 368.00,173.22 428.80,170.03 489.60,170.03 550.40,134.94 611.20,64.76 672.00,64.76 732.80,52.00 793.60,52.00 854.40,52.00 915.20,52.00 976.00,52.00"/>
+  <path d="M 64.00 304 L 64.00 272.50 L 121.00 225.25 L 178.00 200.05 L 235.00 178.00 L 292.00 174.85 L 349.00 174.85 L 406.00 171.70 L 463.00 171.70 L 520.00 137.05 L 577.00 67.75 L 634.00 67.75 L 691.00 55.15 L 748.00 55.15 L 805.00 55.15 L 862.00 55.15 L 919.00 55.15 L 976.00 52.00 L 976.00 304 Z" fill="url(#fill-total-trend-black)"/>
+  <polyline class="line" points="64.00,272.50 121.00,225.25 178.00,200.05 235.00,178.00 292.00,174.85 349.00,174.85 406.00,171.70 463.00,171.70 520.00,137.05 577.00,67.75 634.00,67.75 691.00,55.15 748.00,55.15 805.00,55.15 862.00,55.15 919.00,55.15 976.00,52.00"/>
   <circle class="dot" cx="976.00" cy="52.00" r="4.5"/>
   
   <text class="axis" x="64.00" y="336" text-anchor="start">2026-12-09</text>
-  <text class="axis" x="246.40" y="336" text-anchor="middle">2026-12-12</text>
-  <text class="axis" x="428.80" y="336" text-anchor="middle">2026-12-16</text>
-  <text class="axis" x="611.20" y="336" text-anchor="middle">2026-12-19</text>
-  <text class="axis" x="793.60" y="336" text-anchor="middle">2026-12-22</text>
-  <text class="axis" x="976.00" y="336" text-anchor="end">2026-12-25</text>
-  <text class="latest" x="976" y="34" text-anchor="end">Latest total: 79</text>
+  <text class="axis" x="235.00" y="336" text-anchor="middle">2026-12-12</text>
+  <text class="axis" x="406.00" y="336" text-anchor="middle">2026-12-16</text>
+  <text class="axis" x="577.00" y="336" text-anchor="middle">2026-12-19</text>
+  <text class="axis" x="748.00" y="336" text-anchor="middle">2026-12-22</text>
+  <text class="axis" x="919.00" y="336" text-anchor="middle">2026-12-25</text>
+  <text class="axis" x="976.00" y="336" text-anchor="end">2026-12-26</text>
+  <text class="latest" x="976" y="34" text-anchor="end">Latest total: 80</text>
 </svg>
