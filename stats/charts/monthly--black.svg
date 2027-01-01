@@ -19,13 +19,13 @@
   </defs>
   <rect class="bg" x="0" y="0" width="1000" height="360" rx="16" />
   <text class="title" x="64" y="34">N6REJ/Bears-pdf-viewer release downloads</text>
-  <text class="sub" x="64" y="352">Generated 2026-12-31</text>
+  <text class="sub" x="64" y="352">Generated 2027-01-01</text>
   <line x1="64" y1="52.00" x2="976" y2="52.00" class="grid"/>
-  <text x="56" y="56.00" text-anchor="end" class="axis">71</text>
+  <text x="56" y="56.00" text-anchor="end" class="axis">72</text>
   <line x1="64" y1="94.00" x2="976" y2="94.00" class="grid"/>
-  <text x="56" y="98.00" text-anchor="end" class="axis">59</text>
+  <text x="56" y="98.00" text-anchor="end" class="axis">60</text>
   <line x1="64" y1="136.00" x2="976" y2="136.00" class="grid"/>
-  <text x="56" y="140.00" text-anchor="end" class="axis">47</text>
+  <text x="56" y="140.00" text-anchor="end" class="axis">48</text>
   <line x1="64" y1="178.00" x2="976" y2="178.00" class="grid"/>
   <text x="56" y="182.00" text-anchor="end" class="axis">36</text>
   <line x1="64" y1="220.00" x2="976" y2="220.00" class="grid"/>
@@ -34,16 +34,16 @@
   <text x="56" y="266.00" text-anchor="end" class="axis">12</text>
   <line x1="64" y1="304.00" x2="976" y2="304.00" class="grid"/>
   <text x="56" y="308.00" text-anchor="end" class="axis">0</text>
-  <path d="M 64.00 304 L 64.00 304.00 L 107.43 250.76 L 150.86 222.37 L 194.29 197.52 L 237.71 193.97 L 281.14 193.97 L 324.57 190.42 L 368.00 190.42 L 411.43 151.38 L 454.86 73.30 L 498.29 73.30 L 541.71 59.10 L 585.14 59.10 L 628.57 59.10 L 672.00 59.10 L 715.43 59.10 L 758.86 55.55 L 802.29 55.55 L 845.71 55.55 L 889.14 55.55 L 932.57 52.00 L 976.00 52.00 L 976.00 304 Z" fill="url(#fill-monthly-black)"/>
-  <polyline class="line" points="64.00,304.00 107.43,250.76 150.86,222.37 194.29,197.52 237.71,193.97 281.14,193.97 324.57,190.42 368.00,190.42 411.43,151.38 454.86,73.30 498.29,73.30 541.71,59.10 585.14,59.10 628.57,59.10 672.00,59.10 715.43,59.10 758.86,55.55 802.29,55.55 845.71,55.55 889.14,55.55 932.57,52.00 976.00,52.00"/>
+  <path d="M 64.00 304 L 64.00 304.00 L 105.45 251.50 L 146.91 223.50 L 188.36 199.00 L 229.82 195.50 L 271.27 195.50 L 312.73 192.00 L 354.18 192.00 L 395.64 153.50 L 437.09 76.50 L 478.55 76.50 L 520.00 62.50 L 561.45 62.50 L 602.91 62.50 L 644.36 62.50 L 685.82 62.50 L 727.27 59.00 L 768.73 59.00 L 810.18 59.00 L 851.64 59.00 L 893.09 55.50 L 934.55 55.50 L 976.00 52.00 L 976.00 304 Z" fill="url(#fill-monthly-black)"/>
+  <polyline class="line" points="64.00,304.00 105.45,251.50 146.91,223.50 188.36,199.00 229.82,195.50 271.27,195.50 312.73,192.00 354.18,192.00 395.64,153.50 437.09,76.50 478.55,76.50 520.00,62.50 561.45,62.50 602.91,62.50 644.36,62.50 685.82,62.50 727.27,59.00 768.73,59.00 810.18,59.00 851.64,59.00 893.09,55.50 934.55,55.50 976.00,52.00"/>
   <circle class="dot" cx="976.00" cy="52.00" r="4.5"/>
   
   <text class="axis" x="64.00" y="336" text-anchor="start">2026-12-09</text>
-  <text class="axis" x="237.71" y="336" text-anchor="middle">2026-12-13</text>
-  <text class="axis" x="411.43" y="336" text-anchor="middle">2026-12-18</text>
-  <text class="axis" x="585.14" y="336" text-anchor="middle">2026-12-22</text>
-  <text class="axis" x="758.86" y="336" text-anchor="middle">2026-12-26</text>
-  <text class="axis" x="932.57" y="336" text-anchor="middle">2026-12-30</text>
-  <text class="axis" x="976.00" y="336" text-anchor="end">2026-12-31</text>
-  <text class="latest" x="976" y="34" text-anchor="end">Latest month: 71</text>
+  <text class="axis" x="229.82" y="336" text-anchor="middle">2026-12-13</text>
+  <text class="axis" x="395.64" y="336" text-anchor="middle">2026-12-18</text>
+  <text class="axis" x="561.45" y="336" text-anchor="middle">2026-12-22</text>
+  <text class="axis" x="727.27" y="336" text-anchor="middle">2026-12-26</text>
+  <text class="axis" x="893.09" y="336" text-anchor="middle">2026-12-30</text>
+  <text class="axis" x="976.00" y="336" text-anchor="end">2027-01-01</text>
+  <text class="latest" x="976" y="34" text-anchor="end">Latest month: 72</text>
 </svg>
